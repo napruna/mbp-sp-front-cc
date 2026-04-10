@@ -1,0 +1,21 @@
+.event-payment-page {
+    background: #ffffff;
+}
+
+/* 결제 화면 상단 설명 영역 */
+.event-payment-page__header {
+    padding-top: 8px;
+}
+
+.event-payment-page__sections {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 재시도 버튼 영역 스타일 */
+.event-payment-page__error-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}

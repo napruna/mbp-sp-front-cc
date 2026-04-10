@@ -1,0 +1,80 @@
+.app-page {
+    min-height: 100vh;
+    background: #f7f8fa;
+    box-sizing: border-box;
+}
+
+.app-page--padded {
+    padding: 20px 16px 100px;
+}
+
+.app-page--bottom-space {
+    padding-bottom: 120px;
+}
+
+.app-page__header {
+    margin-bottom: 20px;
+}
+
+.app-page__title {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text);
+}
+
+.app-page__subtitle {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+.app-page__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.app-page__section {
+    margin-top: 24px;
+}
+
+.app-page__section:first-child {
+    margin-top: 0;
+}
+
+.app-page__empty {
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.app-page__sticky-action {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--bottom-tab-height, 60px) + env(safe-area-inset-bottom, 0px));
+    z-index: 120;
+    width: 100%;
+    max-width: var(--app-max-width, 420px);
+    box-sizing: border-box;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.app-page__message {
+    margin-top: 12px;
+    padding: 0 16px;
+}
+
+@media (max-width: 360px) {
+    .app-page__sticky-action {
+        padding: 10px 12px;
+    }
+}

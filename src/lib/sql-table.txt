@@ -1,0 +1,1013 @@
+-- ========================================================
+-- Profile (유저) 테이블
+-- ========================================================
+create table public.profiles (
+  id uuid not null,
+  email character varying(255) not null,
+  name character varying(100) not null,
+  role character varying(20) not null default 'USER'::character varying,
+  phone_number character varying(20) null,
+  birth_date date null,
+  gender character varying(10) null,
+  activity_region character varying(255) null,
+  experience_level character varying(50) null,
+  account_status character varying(20) not null default 'ACTIVE'::character varying,
+  last_login_at timestamp with time zone null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  phone_verified boolean not null default false,
+  phone_verified_at timestamp with time zone null,
+  nickname character varying(50) null,
+  avatar_url text null,
+  constraint profiles_pkey primary key (id),
+  constraint profiles_email_key unique (email),
+  constraint profiles_id_fkey foreign KEY (id) references auth.users (id) on delete CASCADE,
+  constraint ck_profiles_account_status check (
+    (
+      (account_status)::text = any (
+        (
+          array[
+            'ACTIVE'::character varying,
+            'INACTIVE'::character varying,
+            'SUSPENDED'::character varying,
+            'WITHDRAW_PENDING'::character varying,
+            'DELETED'::character varying
+          ]
+        )::text[]
+      )
+    )
+  ),
+  constraint ck_profiles_role check (
+    (
+      (role)::text = any (
+        (
+          array[
+            'USER'::character varying,
+            'ADMIN'::character varying,
+            'PARTNER_ADMIN'::character varying
+          ]
+        )::text[]
+      )
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_profiles_role on public.profiles using btree (role) TABLESPACE pg_default;
+
+create index IF not exists ix_profiles_account_status on public.profiles using btree (account_status) TABLESPACE pg_default;
+
+-- RLS 켜기.
+alter table public.profiles enable row level security;
+
+-- 조회 정책
+create policy "profiles_select_own"
+on public.profiles
+for select
+to authenticated
+using (auth.uid() = id);
+
+-- 삽입 정책
+create policy "profiles_insert_own"
+on public.profiles
+for insert
+to authenticated
+with check (auth.uid() = id);
+
+- 갱신 정책
+create policy "profiles_update_own"
+on public.profiles
+for update
+to authenticated
+using (auth.uid() = id)
+with check (auth.uid() = id);
+
+-- ========================================================
+-- Profile의 interest 테이블
+-- ========================================================
+create table public.user_interests (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  interest varchar(100) not null,
+  constraint uq_user_interests unique (user_id, interest)
+);
+
+create index ix_user_interests_user_id on public.user_interests(user_id);
+
+-- RLS 켜기.
+alter table public.user_interests enable row level security;
+
+-- 조회 정책
+create policy "user_interests_select_own"
+on public.user_interests
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- 삽입 정책
+create policy "user_interests_insert_own"
+on public.user_interests
+for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+-- 갱신 정책
+create policy "user_interests_update_own"
+on public.user_interests
+for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+-- 삭제 정책
+create policy "user_interests_delete_own"
+on public.user_interests
+for delete
+to authenticated
+using (auth.uid() = user_id);
+
+-- ========================================================
+-- Profile의 distance 테이블
+-- ========================================================
+create table public.user_distances (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  distance varchar(100) not null,
+  constraint uq_user_distances unique (user_id, distance)
+);
+
+create index ix_user_distances_user_id on public.user_distances(user_id);
+
+-- RLS 켜기.
+alter table public.user_distances enable row level security;
+
+-- 조회 정책
+create policy "user_distances_select_own"
+on public.user_distances
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- 삽입 정책
+create policy "user_distances_insert_own"
+on public.user_distances
+for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+-- 갱신 정책
+create policy "user_distances_update_own"
+on public.user_distances
+for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+-- 삭제 정책
+create policy "user_distances_delete_own"
+on public.user_distances
+for delete
+to authenticated
+using (auth.uid() = user_id);
+
+-- ========================================================
+-- Partners (파트너) 테이블
+-- ========================================================
+create table public.partners (
+  id bigint generated always as identity not null,
+  partner_name character varying(200) not null,
+  business_reg_no character varying(20) not null,
+  zipcode character varying(10) null,
+  address1 character varying(255) null,
+  address2 character varying(255) null,
+  building_name character varying(255) null,
+  address_type character varying(10) null,
+  image_url text null,
+  description text null,
+  status character varying(20) not null default 'ACTIVE'::character varying,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  created_by uuid null,
+  constraint partners_pkey primary key (id),
+  constraint partners_business_reg_no_key unique (business_reg_no),
+  constraint partners_created_by_fkey foreign KEY (created_by) references auth.users (id) on delete set null,
+  constraint ck_partners_status check (
+    (
+      (status)::text = any (
+        (
+          array[
+            'ACTIVE'::character varying,
+            'INACTIVE'::character varying,
+            'SUSPENDED'::character varying,
+            'DELETE'::character varying
+          ]
+        )::text[]
+      )
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_partners_status on public.partners using btree (status) TABLESPACE pg_default;
+
+create trigger trg_partners_updated_at BEFORE
+update on partners for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.partners enable row level security;
+
+-- 조회 정책
+drop policy if exists "partners_select_all" on public.partners;
+create policy "partners_select_all"
+on public.partners
+for select
+to authenticated
+using (true);
+
+-- 삽입 정책
+drop policy if exists "partners_insert_admin" on public.partners;
+create policy "partners_insert_admin"
+on public.partners
+for insert
+to authenticated
+with check (public.is_admin());
+
+-- 갱신 정책
+drop policy if exists "partners_update_admin" on public.partners;
+create policy "partners_update_admin"
+on public.partners
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+-- 삭제 정책
+drop policy if exists "partners_delete_admin" on public.partners;
+create policy "partners_delete_admin"
+on public.partners
+for delete
+to authenticated
+using (public.is_admin());
+
+-- ========================================================
+-- Events (대회) 테이블
+-- ========================================================
+create table public.events (
+  id bigint generated always as identity not null,
+  partner_id bigint not null,
+  event_name character varying(200) not null,
+  start_at timestamp with time zone not null,
+  venue character varying(200) null,
+  zipcode character varying(10) null,
+  address1 character varying(255) null,
+  address2 character varying(255) null,
+  building_name character varying(255) null,
+  address_type character varying(10) null,
+  image_url text null,
+  description text null,
+  target_audience text null,
+  items_provided text null,
+  precautions text null,
+  entry_fee integer null default 0,
+  course_info_url text null,
+  capacity_total integer null default 0,
+  capacity_current integer null default 0,
+  status character varying(20) not null default 'OPEN'::character varying,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  created_by uuid null,
+  category character varying(50) null default 'RUNNING'::character varying,
+  registration_deadline timestamp with time zone null,
+  course_file_name character varying(255) null,
+  external_apply_url text null,
+  constraint events_pkey primary key (id),
+  constraint events_created_by_fkey foreign KEY (created_by) references auth.users (id) on delete set null,
+  constraint events_partner_id_fkey foreign KEY (partner_id) references partners (id) on update CASCADE on delete RESTRICT,
+  constraint ck_events_status check (
+    (
+      (status)::text = any (
+        (
+          array[
+            'DRAFT'::character varying,
+            'OPEN'::character varying,
+            'CLOSED'::character varying,
+            'CANCELLED'::character varying,
+            'ENDED'::character varying,
+            'HIDDEN'::character varying
+          ]
+        )::text[]
+      )
+    )
+  ),
+  constraint events_category_check check (
+    (
+      (category)::text = any (
+        (
+          array[
+            'RUNNING'::character varying,
+            'TRAIL_RUNNING'::character varying,
+            'CYCLING'::character varying,
+            'MULTI_SPORT'::character varying,
+            'WATER_SPORT'::character varying,
+            'PET_SPORT'::character varying
+          ]
+        )::text[]
+      )
+    )
+  ),
+  constraint events_registration_deadline_check check (
+    (
+      (registration_deadline is null)
+      or (start_at is null)
+      or (registration_deadline <= start_at)
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_events_partner_id on public.events using btree (partner_id) TABLESPACE pg_default;
+
+create index IF not exists ix_events_start_at on public.events using btree (start_at) TABLESPACE pg_default;
+
+create index IF not exists ix_events_status on public.events using btree (status) TABLESPACE pg_default;
+
+create trigger trg_events_updated_at BEFORE
+update on events for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.events enable row level security;
+
+-- 조회 정책 (all)
+drop policy if exists "events_select_all" on public.events;
+create policy "events_select_all"
+on public.events
+for select
+to authenticated
+using (true);
+
+-- 조회 정책
+drop policy if exists "events_select_anon" on public.events;
+create policy "events_select_anon"
+on public.events
+for select
+to anon
+using (true);
+
+-- 삽입 정책
+drop policy if exists "events_insert_admin" on public.events;
+create policy "events_insert_admin"
+on public.events
+for insert
+to authenticated
+with check (public.is_admin());
+
+-- 갱신 정책
+drop policy if exists "events_update_admin" on public.events;
+create policy "events_update_admin"
+on public.events
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+-- 삭제 정책
+drop policy if exists "events_delete_admin" on public.events;
+create policy "events_delete_admin"
+on public.events
+for delete
+to authenticated
+using (public.is_admin());
+
+-- ========================================================
+-- 신청 테이블
+-- auth.users 기준으로 user_id를 uuid로 구성
+-- ========================================================
+create table public.applications (
+  id bigint generated always as identity not null,
+  user_id uuid not null,
+  event_id bigint not null,
+  status character varying(20) not null default 'APPLIED'::character varying,
+  amount integer not null default 0,
+  order_id character varying(200) null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  fee_option_id bigint null,
+  fee_option_name character varying(100) null,
+  constraint applications_pkey primary key (id),
+  constraint uk_applications_user_event unique (user_id, event_id),
+  constraint applications_event_id_fkey foreign KEY (event_id) references events (id) on delete CASCADE,
+  constraint applications_fee_option_id_fkey foreign KEY (fee_option_id) references event_fee_options (id) on delete set null,
+  constraint applications_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE,
+  constraint ck_applications_status check (
+    (
+      (status)::text = any (
+        (
+          array[
+            'APPLIED'::character varying,
+            'PENDING_PAYMENT'::character varying,
+            'PAID'::character varying,
+            'CANCELLED'::character varying,
+            'REFUNDED'::character varying
+          ]
+        )::text[]
+      )
+    )
+  )
+) TABLESPACE pg_default;
+
+create trigger trg_applications_updated_at BEFORE
+update on applications for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.applications enable row level security;
+
+-- applications 정책
+-- - 본인 신청 내역만 조회 가능
+-- - 직접 insert/update/delete는 막고, rpc 함수로 처리
+drop policy if exists "applications_select_own" on public.applications;
+create policy "applications_select_own"
+on public.applications
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- ========================================================
+-- 결제 트랜잭션 테이블
+-- 토스 연동용 기본 구조
+-- ========================================================
+create table public.payment_transactions (
+  id bigint generated always as identity not null,
+  application_id bigint null,
+  user_id uuid null,
+  order_id character varying(200) not null,
+  amount integer not null,
+  payment_key character varying(255) null,
+  status character varying(50) not null,
+  refund_reason character varying(255) null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  refunded_at timestamp with time zone null,
+  event_id bigint null,
+  event_name_snapshot character varying(200) null,
+  user_email_snapshot character varying(255) null,
+  user_name_snapshot character varying(100) null,
+  user_phone_snapshot character varying(20) null,
+  constraint payment_transactions_pkey primary key (id),
+  constraint uk_payment_transactions_order_id unique (order_id),
+  constraint uk_payment_transactions_payment_key unique (payment_key),
+  constraint payment_transactions_application_id_fkey foreign KEY (application_id) references applications (id) on delete set null,
+  constraint payment_transactions_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete set null
+) TABLESPACE pg_default;
+
+create index IF not exists ix_payment_transactions_event_id on public.payment_transactions using btree (event_id) TABLESPACE pg_default;
+
+create trigger trg_payment_transactions_updated_at BEFORE
+update on payment_transactions for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.payment_transactions enable row level security;
+
+-- payment_transactions 정책
+-- - 본인 결제 내역만 조회 가능
+drop policy if exists "payment_transactions_select_own" on public.payment_transactions;
+create policy "payment_transactions_select_own"
+on public.payment_transactions
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- ========================================================
+-- 폰 검증 요청 테이블
+-- ========================================================
+create table public.phone_verification_requests (
+  id bigint generated always as identity not null,
+  user_id uuid not null,
+  phone_number character varying(20) not null,
+  verification_code character varying(10) not null,
+  status character varying(20) not null default 'PENDING'::character varying,
+  requested_at timestamp with time zone not null default now(),
+  verified_at timestamp with time zone null,
+  expires_at timestamp with time zone not null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint phone_verification_requests_pkey primary key (id),
+  constraint phone_verification_requests_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE,
+  constraint ck_phone_verification_requests_status check (
+    (
+      (status)::text = any (
+        (
+          array[
+            'PENDING'::character varying,
+            'VERIFIED'::character varying,
+            'EXPIRED'::character varying,
+            'CANCELLED'::character varying
+          ]
+        )::text[]
+      )
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_phone_verification_requests_user_id on public.phone_verification_requests using btree (user_id) TABLESPACE pg_default;
+
+create index IF not exists ix_phone_verification_requests_phone_number on public.phone_verification_requests using btree (phone_number) TABLESPACE pg_default;
+
+-- RLS 켜기.
+alter table public.phone_verification_requests enable row level security;
+
+-- 조회 정책
+drop policy if exists "phone_verification_requests_select_own" on public.phone_verification_requests;
+create policy "phone_verification_requests_select_own"
+on public.phone_verification_requests
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- ========================================================
+-- 후기 테이블
+-- ========================================================
+create table public.event_reviews (
+  id bigint generated always as identity not null,
+  event_id bigint not null,
+  user_id uuid null,
+  title character varying(200) not null,
+  content text not null,
+  rating integer not null default 5,
+  view_count integer not null default 0,
+  like_count integer not null default 0,
+  comment_count integer not null default 0,
+  is_hidden boolean not null default false,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  author_name_snapshot character varying(100) null,
+  author_email_masked character varying(255) null,
+  is_author_deleted boolean not null default false,
+  hidden_reason character varying(50) null,
+  hidden_at timestamp with time zone null,
+  constraint event_reviews_pkey primary key (id),
+  constraint uq_event_reviews_event_user unique (event_id, user_id),
+  constraint event_reviews_event_id_fkey foreign KEY (event_id) references events (id) on delete CASCADE,
+  constraint event_reviews_user_id_fkey foreign KEY (user_id) references profiles (id) on delete set null,
+  constraint ck_event_reviews_rating check (
+    (
+      (rating >= 1)
+      and (rating <= 5)
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_event_id on public.event_reviews using btree (event_id) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_user_id on public.event_reviews using btree (user_id) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_created_at on public.event_reviews using btree (created_at desc) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_like_count on public.event_reviews using btree (like_count desc) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_is_author_deleted on public.event_reviews using btree (is_author_deleted) TABLESPACE pg_default;
+
+create index IF not exists ix_event_reviews_hidden_reason on public.event_reviews using btree (hidden_reason) TABLESPACE pg_default;
+
+create trigger trg_event_reviews_updated_at BEFORE
+update on event_reviews for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.event_reviews enable row level security;
+
+-- 조회 정책
+create policy "Anyone can view visible reviews"
+on public.event_reviews
+for select
+using (is_hidden = false);
+
+-- 삽입 정책
+create policy "Authenticated users can insert review for applied event"
+on public.event_reviews
+for insert
+to authenticated
+with check (
+  user_id = auth.uid()
+  and public.can_write_event_review(event_id)
+);
+
+-- 수정 정책
+create policy "Users can update own reviews"
+on public.event_reviews
+for update
+to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
+
+-- 삭제 정책
+create policy "Users can delete own reviews"
+on public.event_reviews
+for delete
+to authenticated
+using (user_id = auth.uid());
+
+-- ========================================================
+-- 좋아요 테이블
+-- ========================================================
+create table public.event_review_likes (
+  id bigint generated always as identity not null,
+  review_id bigint not null,
+  user_id uuid not null,
+  created_at timestamp with time zone not null default now(),
+  constraint event_review_likes_pkey primary key (id),
+  constraint uq_event_review_likes_review_user unique (review_id, user_id),
+  constraint event_review_likes_review_id_fkey foreign KEY (review_id) references event_reviews (id) on delete CASCADE,
+  constraint event_review_likes_user_id_fkey foreign KEY (user_id) references profiles (id) on delete CASCADE
+) TABLESPACE pg_default;
+
+create index IF not exists ix_event_review_likes_review_id on public.event_review_likes using btree (review_id) TABLESPACE pg_default;
+
+create index IF not exists ix_event_review_likes_user_id on public.event_review_likes using btree (user_id) TABLESPACE pg_default;
+
+create trigger trg_sync_event_review_like_count_on_delete
+after DELETE on event_review_likes for EACH row
+execute FUNCTION sync_event_review_like_count ();
+
+create trigger trg_sync_event_review_like_count_on_insert
+after INSERT on event_review_likes for EACH row
+execute FUNCTION sync_event_review_like_count ();
+
+-- RLS 켜기.
+alter table public.event_review_likes enable row level security;
+
+-- 조회 정책
+create policy "Anyone can view review likes"
+on public.event_review_likes
+for select
+using (true);
+
+-- 삽입 정책
+create policy "Users can like reviews"
+on public.event_review_likes
+for insert
+to authenticated
+with check (user_id = auth.uid());
+
+-- 삭제 정책
+create policy "Users can unlike own likes"
+on public.event_review_likes
+for delete
+to authenticated
+using (user_id = auth.uid());
+
+-- ========================================================
+-- 후기 이미지 테이블
+-- ========================================================
+create table public.event_review_images (
+  id bigint generated always as identity not null,
+  review_id bigint not null,
+  image_url text not null,
+  storage_path text not null,
+  file_name text null,
+  sort_order integer not null default 0,
+  created_at timestamp with time zone not null default now(),
+  constraint event_review_images_pkey primary key (id),
+  constraint event_review_images_review_id_fkey foreign KEY (review_id) references event_reviews (id) on delete CASCADE
+) TABLESPACE pg_default;
+
+create index IF not exists idx_event_review_images_review_id on public.event_review_images using btree (review_id) TABLESPACE pg_default;
+
+create unique INDEX IF not exists uq_event_review_images_review_sort on public.event_review_images using btree (review_id, sort_order) TABLESPACE pg_default;
+
+-- RLS 켜기.
+alter table public.event_review_images enable row level security;
+
+-- 조회 정책
+drop policy if exists "event_review_images_select_public" on public.event_review_images;
+create policy "event_review_images_select_public"
+on public.event_review_images
+for select
+using (
+  exists (
+    select 1
+    from public.event_reviews r
+    where r.id = review_id
+      and r.is_hidden = false
+  )
+);
+
+-- 삽입 정책
+drop policy if exists "event_review_images_insert_own" on public.event_review_images;
+create policy "event_review_images_insert_own"
+on public.event_review_images
+for insert
+to authenticated
+with check (
+  exists (
+    select 1
+    from public.event_reviews r
+    where r.id = review_id
+      and r.user_id = auth.uid()
+  )
+);
+
+-- 갱신 정책
+drop policy if exists "event_review_images_update_own" on public.event_review_images;
+create policy "event_review_images_update_own"
+on public.event_review_images
+for update
+to authenticated
+using (
+  exists (
+    select 1
+    from public.event_reviews r
+    where r.id = review_id
+      and r.user_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1
+    from public.event_reviews r
+    where r.id = review_id
+      and r.user_id = auth.uid()
+  )
+);
+
+-- 삭제 정책
+drop policy if exists "event_review_images_delete_own" on public.event_review_images;
+create policy "event_review_images_delete_own"
+on public.event_review_images
+for delete
+to authenticated
+using (
+  exists (
+    select 1
+    from public.event_reviews r
+    where r.id = review_id
+      and r.user_id = auth.uid()
+  )
+);
+
+-- ========================================================
+-- 폰 검증 테이블
+-- ========================================================
+create table public.phone_verifications (
+  id bigint generated always as identity not null,
+  user_id uuid not null,
+  phone_number character varying(20) not null,
+  purpose character varying(50) not null default 'EVENT_APPLY'::character varying,
+  code_hash text not null,
+  expires_at timestamp with time zone not null,
+  verified_at timestamp with time zone null,
+  attempts integer not null default 0,
+  send_count integer not null default 1,
+  last_sent_at timestamp with time zone not null default now(),
+  request_ip inet null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint phone_verifications_pkey primary key (id),
+  constraint phone_verifications_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
+) TABLESPACE pg_default;
+
+create index IF not exists idx_phone_verifications_user_id on public.phone_verifications using btree (user_id) TABLESPACE pg_default;
+
+create index IF not exists idx_phone_verifications_phone_number on public.phone_verifications using btree (phone_number) TABLESPACE pg_default;
+
+create index IF not exists idx_phone_verifications_expires_at on public.phone_verifications using btree (expires_at) TABLESPACE pg_default;
+
+-- RLS 켜기.
+alter table public.phone_verifications enable row level security;
+
+-- ========================================================
+-- 탈퇴 요청 테이블
+-- ========================================================
+create table public.user_withdraw_requests (
+  id bigint generated always as identity not null,
+  user_id uuid null,
+  email_snapshot character varying(255) not null,
+  name_snapshot character varying(100) null,
+  phone_number_snapshot character varying(20) null,
+  keep_reviews boolean not null default false,
+  requested_at timestamp with time zone not null default now(),
+  delete_after_at timestamp with time zone not null,
+  blocked_until_at timestamp with time zone not null,
+  approved_at timestamp with time zone null,
+  approved_by uuid null,
+  processed_at timestamp with time zone null,
+  status character varying(20) not null default 'REQUESTED'::character varying,
+  fail_reason text null,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint user_withdraw_requests_pkey primary key (id),
+  constraint user_withdraw_requests_approved_by_fkey foreign KEY (approved_by) references auth.users (id) on delete set null,
+  constraint user_withdraw_requests_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete set null,
+  constraint ck_user_withdraw_requests_status check (
+    (
+      (status)::text = any (
+        (
+          array[
+            'REQUESTED'::character varying,
+            'APPROVED'::character varying,
+            'PROCESSING'::character varying,
+            'COMPLETED'::character varying,
+            'FAILED'::character varying
+          ]
+        )::text[]
+      )
+    )
+  )
+) TABLESPACE pg_default;
+
+create index IF not exists ix_user_withdraw_requests_user_id on public.user_withdraw_requests using btree (user_id) TABLESPACE pg_default;
+
+create index IF not exists ix_user_withdraw_requests_email_snapshot on public.user_withdraw_requests using btree (lower((email_snapshot)::text)) TABLESPACE pg_default;
+
+create index IF not exists ix_user_withdraw_requests_status on public.user_withdraw_requests using btree (status) TABLESPACE pg_default;
+
+create index IF not exists ix_user_withdraw_requests_delete_after_at on public.user_withdraw_requests using btree (delete_after_at) TABLESPACE pg_default;
+
+create index IF not exists ix_user_withdraw_requests_blocked_until_at on public.user_withdraw_requests using btree (blocked_until_at) TABLESPACE pg_default;
+
+create unique INDEX IF not exists uq_user_withdraw_requests_active_user on public.user_withdraw_requests using btree (user_id) TABLESPACE pg_default
+where
+  (
+    (status)::text = any (
+      (
+        array[
+          'REQUESTED'::character varying,
+          'APPROVED'::character varying,
+          'PROCESSING'::character varying
+        ]
+      )::text[]
+    )
+  );
+
+create trigger trg_user_withdraw_requests_updated_at BEFORE
+update on user_withdraw_requests for EACH row
+execute FUNCTION set_updated_at ();
+
+-- RLS 켜기.
+alter table public.user_withdraw_requests enable row level security;
+
+-- 조회 정책
+drop policy if exists "user_withdraw_requests_select_own" on public.user_withdraw_requests;
+create policy "user_withdraw_requests_select_own"
+on public.user_withdraw_requests
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+-- 조회 정책 (admin)
+create policy "user_withdraw_requests_select_admin"
+on public.user_withdraw_requests
+for select
+to authenticated
+using (public.is_admin());
+
+-- ========================================================
+-- 대회 참가비 옵션 테이블
+-- 예: 1km / 1000원, 2km / 2000원
+-- ========================================================
+create table public.event_fee_options (
+  id bigint generated always as identity not null,
+  event_id bigint not null,
+  option_name varchar(100) not null,
+  price integer not null default 0,
+  sort_order integer not null default 0,
+  is_active boolean not null default true,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+  constraint event_fee_options_pkey primary key (id),
+  constraint event_fee_options_event_id_fkey
+    foreign key (event_id) references public.events(id) on delete cascade,
+  constraint ck_event_fee_options_price check (price >= 0)
+);
+
+create index if not exists ix_event_fee_options_event_id
+on public.event_fee_options(event_id);
+
+create index if not exists ix_event_fee_options_event_sort
+on public.event_fee_options(event_id, sort_order);
+
+create trigger trg_event_fee_options_updated_at
+before update on public.event_fee_options
+for each row
+execute function public.set_updated_at();
+
+-- RLS 켜기.
+alter table public.event_fee_options enable row level security;
+
+-- 조회: 누구나 볼 수 있어야 상세/신청 화면에서 사용 가능
+drop policy if exists "event_fee_options_select_all_auth" on public.event_fee_options;
+create policy "event_fee_options_select_all_auth"
+on public.event_fee_options
+for select
+to authenticated
+using (true);
+
+drop policy if exists "event_fee_options_select_all_anon" on public.event_fee_options;
+create policy "event_fee_options_select_all_anon"
+on public.event_fee_options
+for select
+to anon
+using (true);
+
+-- 삽입/수정/삭제: 관리자만
+drop policy if exists "event_fee_options_insert_admin" on public.event_fee_options;
+create policy "event_fee_options_insert_admin"
+on public.event_fee_options
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "event_fee_options_update_admin" on public.event_fee_options;
+create policy "event_fee_options_update_admin"
+on public.event_fee_options
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "event_fee_options_delete_admin" on public.event_fee_options;
+create policy "event_fee_options_delete_admin"
+on public.event_fee_options
+for delete
+to authenticated
+using (public.is_admin());
+
+-- ========================================================
+-- 대회 코스 파일 테이블 (멀티 업로드용)
+-- 기존 events.course_info_url / course_file_name 은 당장 유지
+-- ========================================================
+create table if not exists public.event_course_files (
+  id bigint generated always as identity not null,
+  event_id bigint not null,
+  file_name text not null,
+  file_url text not null,
+  storage_path text null,
+  sort_order integer not null default 0,
+  created_at timestamp with time zone not null default now(),
+  updated_at timestamp with time zone not null default now(),
+
+  constraint event_course_files_pkey primary key (id),
+  constraint event_course_files_event_id_fkey
+    foreign key (event_id) references public.events(id) on delete cascade
+);
+
+create index if not exists ix_event_course_files_event_id
+on public.event_course_files(event_id);
+
+create index if not exists ix_event_course_files_event_sort
+on public.event_course_files(event_id, sort_order);
+
+create trigger trg_event_course_files_updated_at
+before update on public.event_course_files
+for each row
+execute function public.set_updated_at();
+
+-- RLS 켜기.
+alter table public.event_course_files enable row level security;
+
+-- 조회: 상세 화면이 anon 도 열리므로 anon/auth 모두 허용
+drop policy if exists "event_course_files_select_auth" on public.event_course_files;
+create policy "event_course_files_select_auth"
+on public.event_course_files
+for select
+to authenticated
+using (true);
+
+drop policy if exists "event_course_files_select_anon" on public.event_course_files;
+create policy "event_course_files_select_anon"
+on public.event_course_files
+for select
+to anon
+using (true);
+
+-- 등록/수정/삭제: 관리자만
+drop policy if exists "event_course_files_insert_admin" on public.event_course_files;
+create policy "event_course_files_insert_admin"
+on public.event_course_files
+for insert
+to authenticated
+with check (public.is_admin());
+
+drop policy if exists "event_course_files_update_admin" on public.event_course_files;
+create policy "event_course_files_update_admin"
+on public.event_course_files
+for update
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
+drop policy if exists "event_course_files_delete_admin" on public.event_course_files;
+create policy "event_course_files_delete_admin"
+on public.event_course_files
+for delete
+to authenticated
+using (public.is_admin());
+
+
+
+-- ========================================================
+-- 
+-- ========================================================
+
+
+-- RLS 켜기.

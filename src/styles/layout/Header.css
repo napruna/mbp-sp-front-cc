@@ -1,0 +1,112 @@
+.header {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: var(--app-max-width);
+    height: var(--header-height);
+    background-color: var(--color-primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+    box-sizing: border-box;
+}
+
+.header__logo-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.header__logo {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.header__icon-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 실무 방식:
+   아이콘은 작게 보이게 하고,
+   버튼 자체는 크게 두어 클릭 영역 확보 */
+.header__icon-button {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 10px;
+    flex-shrink: 0;
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.header__icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.header__icon-button:active {
+    transform: scale(0.94);
+}
+
+.header__icon-button:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.95);
+    outline-offset: 1px;
+}
+
+.header__icon-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.header__icon-img {
+    width: 26px;
+    height: 26px;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+@media (max-width: 480px) {
+    .header {
+        padding: 0 12px;
+    }
+
+    .header__logo {
+        font-size: 18px;
+    }
+
+    .header__icon-group {
+        gap: 2px;
+    }
+
+    .header__icon-button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .header__icon-img {
+        width: 24px;
+        height: 24px;
+    }
+}

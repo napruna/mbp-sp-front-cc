@@ -1,0 +1,56 @@
+.event-apply-phone-section {
+    background: #ffffff;
+    border: 1px solid #eceff3;
+    border-radius: 18px;
+    padding: 16px;
+}
+
+.event-apply-phone-section__title {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.event-apply-phone-section__row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.event-apply-phone-section__row+.event-apply-phone-section__row {
+    margin-top: 8px;
+}
+
+.event-apply-phone-section__row .form-input {
+    flex: 1;
+}
+
+.event-apply-phone-section__row .btn {
+    width: auto;
+    min-width: 112px;
+    flex-shrink: 0;
+}
+
+.event-apply-phone-section__help {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #6b7280;
+}
+
+.event-apply-phone-section__help--success {
+    color: #15803d;
+    font-weight: 700;
+}
+
+@media (max-width: 360px) {
+    .event-apply-phone-section__row {
+        flex-direction: column;
+    }
+
+    .event-apply-phone-section__row .btn {
+        width: 100%;
+        min-width: 0;
+    }
+}

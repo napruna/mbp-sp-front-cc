@@ -1,0 +1,230 @@
+.withdraw-admin-page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+}
+
+.withdraw-admin-page__header {
+    margin-bottom: 20px;
+}
+
+.withdraw-admin-page__back-button {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-bottom: 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.withdraw-admin-page__title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.withdraw-admin-page__description {
+    margin: 8px 0 0;
+    color: #666;
+    line-height: 1.5;
+}
+
+.withdraw-admin-page__summary {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.withdraw-admin-page__summary-card {
+    min-width: 128px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    padding: 16px;
+}
+
+.withdraw-admin-page__summary-label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.withdraw-admin-page__summary-value {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.withdraw-admin-page__reload-button {
+    border: 1px solid #d1d5db;
+    background: #fff;
+    border-radius: 14px;
+    padding: 0 16px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.withdraw-admin-page__error {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+}
+
+.withdraw-admin-page__empty {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    padding: 24px 16px;
+    text-align: center;
+    color: #666;
+}
+
+.withdraw-admin-page__list {
+    display: grid;
+    gap: 16px;
+}
+
+.withdraw-admin-page__card {
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #fff;
+    padding: 18px 16px;
+}
+
+.withdraw-admin-page__card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.withdraw-admin-page__name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.withdraw-admin-page__email {
+    color: #666;
+    word-break: break-all;
+}
+
+.withdraw-admin-page__status {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.withdraw-admin-page__status--requested {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.withdraw-admin-page__status--failed {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.withdraw-admin-page__status--approved {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.withdraw-admin-page__status--processing {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.withdraw-admin-page__status--completed {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.withdraw-admin-page__info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    align-items: start;
+}
+
+.withdraw-admin-page__info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.withdraw-admin-page__label {
+    font-size: 12px;
+    color: #666;
+}
+
+.withdraw-admin-page__value {
+    font-size: 14px;
+    word-break: break-word;
+    line-height: 1.5;
+}
+
+.withdraw-admin-page__fail-reason {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.withdraw-admin-page__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.withdraw-admin-page__approve-button {
+    border: none;
+    border-radius: 12px;
+    background: #111827;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.withdraw-admin-page__approve-button:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .withdraw-admin-page__summary {
+        gap: 10px;
+    }
+
+    .withdraw-admin-page__summary-card {
+        min-width: 110px;
+    }
+
+    .withdraw-admin-page__card-top {
+        flex-direction: column;
+    }
+
+    .withdraw-admin-page__info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .withdraw-admin-page__actions {
+        justify-content: stretch;
+    }
+
+    .withdraw-admin-page__approve-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,202 @@
+.admin-partner-form-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-partner-form-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-partner-form-page__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-partner-form-page__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-partner-form-page__description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+.admin-partner-form-page__back-button,
+.admin-partner-form__address-button,
+.admin-partner-form__submit-button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-partner-form-page__back-button,
+.admin-partner-form__address-button {
+    background-color: var(--color-surface-muted, #f3f4f6);
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-partner-form__submit-button {
+    background-color: var(--color-primary, #2563eb);
+    color: #ffffff;
+}
+
+.admin-partner-form-page__back-button:focus-visible,
+.admin-partner-form__address-button:focus-visible,
+.admin-partner-form__submit-button:focus-visible {
+    outline: 2px solid var(--color-primary, #2563eb);
+    outline-offset: 2px;
+}
+
+.admin-partner-form__submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-partner-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-partner-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 18px;
+    background-color: var(--color-surface, #ffffff);
+    padding: 16px;
+}
+
+.admin-partner-form__section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-partner-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-partner-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-partner-form__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-partner-form__field input,
+.admin-partner-form__field select,
+.admin-partner-form__field textarea {
+    width: 100%;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background-color: var(--color-surface, #ffffff);
+}
+
+.admin-partner-form__field input:focus,
+.admin-partner-form__field select:focus,
+.admin-partner-form__field textarea:focus {
+    outline: none;
+    border-color: var(--color-primary, #2563eb);
+}
+
+.admin-partner-form__field textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.admin-partner-form__preview {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    object-fit: cover;
+}
+
+.admin-partner-form__error,
+.admin-partner-form-page__state {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.admin-partner-form__error,
+.admin-partner-form-page__state--error {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.admin-partner-form-page__state {
+    background-color: var(--color-surface-muted, #f9fafb);
+    border: 1px solid var(--color-border, #e5e7eb);
+    color: var(--color-text-secondary, #6b7280);
+}
+
+@media (max-width: 640px) {
+    .admin-partner-form-page__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-partner-form-page__title {
+        font-size: 22px;
+    }
+
+    .admin-partner-form-page__description,
+    .admin-partner-form__label {
+        font-size: 13px;
+    }
+
+    .admin-partner-form__section-title {
+        font-size: 17px;
+    }
+
+    .admin-partner-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-partner-form__section {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .admin-partner-form__field input,
+    .admin-partner-form__field select,
+    .admin-partner-form__field textarea {
+        font-size: 13px;
+        padding: 11px 12px;
+    }
+}

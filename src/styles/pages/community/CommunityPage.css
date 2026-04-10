@@ -1,0 +1,51 @@
+.community-page {
+    min-height: 100vh;
+    background: #f5f7fb;
+    padding: 20px 16px 100px;
+    box-sizing: border-box;
+}
+
+.community-page__container {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.community-page__title {
+    margin: 0 0 20px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.community-page__controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.community-page__search {
+    flex: 1;
+    height: 44px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.community-page__sort {
+    width: 110px;
+    height: 44px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    font-size: 14px;
+    background: white;
+}
+
+.community-page__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}

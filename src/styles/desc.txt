@@ -1,0 +1,6 @@
+styles/
+  base/       -> reset, variables, element 기본값
+  common/     -> 버튼, 카드, 폼, page-shell, 공통 메시지, 결과 카드 등
+  layout/     -> Header, BottomTab, Layout 같은 앱 골격
+  pages/      -> 페이지 1:1 CSS
+  components/ -> 컴포넌트 1:1 CSS

@@ -1,0 +1,36 @@
+.result-card {
+    width: 100%;
+}
+
+.result-card__body {
+    text-align: center;
+}
+
+.result-card__icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+    line-height: 1;
+}
+
+.result-card__title {
+    margin: 0;
+}
+
+.result-card__subtitle {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+.result-card__detail {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+.result-card__detail--subtle {
+    color: #999999;
+    margin-top: 4px;
+}

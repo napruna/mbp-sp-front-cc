@@ -1,0 +1,22 @@
+.my-applications-page {
+    min-height: 100vh;
+    background: #f5f7fb;
+    padding: 20px 16px 100px;
+    box-sizing: border-box;
+}
+
+.my-applications-page__container {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.my-applications-page__back {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #222222;
+    margin-bottom: 8px;
+    padding: 0;
+    cursor: pointer;
+}

@@ -1,0 +1,36 @@
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.badge--neutral {
+    background: #f2f4f7;
+    color: #475467;
+}
+
+.badge--primary {
+    background: #eef4ff;
+    color: #3538cd;
+}
+
+.badge--success {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.badge--warning {
+    background: #fffaeb;
+    color: #b54708;
+}
+
+.badge--danger {
+    background: #fef3f2;
+    color: #b42318;
+}

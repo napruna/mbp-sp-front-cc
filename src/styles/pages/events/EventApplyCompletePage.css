@@ -1,0 +1,11 @@
+.event-apply-complete-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f7f8fa;
+}
+
+.event-apply-complete-page__body {
+    width: 100%;
+    max-width: 420px;
+}

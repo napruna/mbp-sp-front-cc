@@ -1,0 +1,351 @@
+.signup-page-v2 {
+    min-height: calc(100vh - var(--header-height) - var(--bottom-tab-height));
+    background: #f7f7f7;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px 40px;
+}
+
+.signup-page-v2__card {
+    width: 100%;
+    max-width: 360px;
+    position: relative;
+}
+
+.signup-page-v2__back-button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #222222;
+    margin-bottom: 8px;
+}
+
+.signup-page-v2__step-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.signup-page-v2__step-dots {
+    display: flex;
+    gap: 6px;
+    margin: 6px 0 20px;
+}
+
+.signup-page-v2__step-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #d9d9d9;
+}
+
+.signup-page-v2__step-dot.active {
+    background: var(--color-primary);
+}
+
+.signup-page-v2__password-wrap {
+    position: relative;
+}
+
+.signup-page-v2__password-input {
+    padding-right: 46px;
+}
+
+.signup-page-v2__eye-button {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #8d8d8d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.signup-page-v2__birth-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.signup-page-v2__gender-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.signup-page-v2__choice-button {
+    min-height: 44px;
+    border: 1px solid var(--color-line-dark);
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+}
+
+.signup-page-v2__choice-button.selected {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    font-weight: 700;
+    background: #fff8f8;
+}
+
+.signup-page-v2__agree-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.signup-page-v2__agree-item {
+    min-height: 50px;
+    border: 1px solid #ececec;
+    border-radius: 14px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: #555555;
+}
+
+.signup-page-v2__agree-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.signup-page-v2__agree-left em {
+    font-style: normal;
+    color: var(--color-primary);
+}
+
+.signup-page-v2__agree-link,
+.signup-page-v2__agree-placeholder {
+    color: #999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.signup-page-v2__option-step {
+    min-height: calc(100vh - 180px);
+}
+
+.signup-page-v2__center-title {
+    text-align: center;
+    font-size: 30px;
+    line-height: 1.35;
+    margin: 10px 0 0;
+    color: #222222;
+    font-weight: 800;
+}
+
+.signup-page-v2__center-subtitle {
+    text-align: center;
+    color: #8b8b8b;
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+
+.signup-page-v2__option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.signup-page-v2__option-card {
+    min-height: 58px;
+    border: 1px solid #dfdfdf;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.signup-page-v2__option-card.selected {
+    border-color: var(--color-primary);
+    background: #fff8f8;
+}
+
+.signup-page-v2__option-card--vertical {
+    min-height: 72px;
+}
+
+.signup-page-v2__option-card-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #333333;
+}
+
+.signup-page-v2__option-texts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.signup-page-v2__option-texts span {
+    font-size: 13px;
+    color: #888888;
+}
+
+.signup-page-v2__emoji {
+    font-size: 22px;
+}
+
+.signup-page-v2__badge {
+    font-size: 12px;
+    background: var(--color-primary);
+    color: #ffffff;
+    padding: 6px 10px;
+    border-radius: 999px;
+}
+
+.signup-page-v2__grid-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.signup-page-v2__grid-options--small-gap {
+    margin-top: 14px;
+}
+
+.signup-page-v2__grid-card {
+    min-height: 94px;
+    border: 1px solid #dfdfdf;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+
+.signup-page-v2__grid-card strong {
+    font-size: 18px;
+    color: #333333;
+}
+
+.signup-page-v2__grid-card span {
+    font-size: 13px;
+    color: #8b8b8b;
+}
+
+.signup-page-v2__grid-card.selected {
+    border-color: var(--color-primary);
+    background: #fff8f8;
+}
+
+.signup-page-v2__grid-card--region {
+    min-height: 78px;
+}
+
+.signup-page-v2__location-card {
+    width: 100%;
+    min-height: 72px;
+    border: 1px solid #dfdfdf;
+    border-radius: 14px;
+    background: #eef3f9;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+}
+
+.signup-page-v2__location-card.selected.blue {
+    border-color: #5aa7ff;
+    background: #eef5ff;
+}
+
+.signup-page-v2__location-card-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.signup-page-v2__location-card-left strong {
+    display: block;
+    color: #333333;
+    font-size: 15px;
+}
+
+.signup-page-v2__location-card-left span {
+    display: block;
+    font-size: 13px;
+    color: #777777;
+}
+
+.signup-page-v2__bottom-button {
+    margin-top: auto;
+}
+
+.signup-page-v2__complete-section {
+    min-height: calc(100vh - 180px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+}
+
+.signup-page-v2__trophy {
+    font-size: 72px;
+    margin-bottom: 14px;
+}
+
+.signup-page-v2__complete-title {
+    font-size: 34px;
+    margin: 0;
+    color: #222222;
+    font-weight: 800;
+}
+
+.signup-page-v2__complete-desc {
+    text-align: center;
+    color: #8a8a8a;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 12px 0 40px;
+}
+
+.signup-page-v2__complete-menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.signup-page-v2__complete-card {
+    width: 100%;
+    min-height: 56px;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #333333;
+}
+
+.signup-page-v2__email-check-message {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.signup-page-v2__email-check-message--success {
+    color: #1d8f5a;
+}
+
+.signup-page-v2__email-check-message--error {
+    color: #d93025;
+}

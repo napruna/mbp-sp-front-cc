@@ -1,0 +1,52 @@
+.info-card {
+    background: #ffffff;
+    border: 1px solid #eceff3;
+    border-radius: 18px;
+    padding: 16px;
+}
+
+.info-card__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.4;
+}
+
+.info-card__meta {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.info-card__price {
+    display: block;
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #ff2d55;
+}
+
+.message-box {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.message-box--error {
+    background: #fff1f2;
+    color: #e11d48;
+}
+
+.message-box--info {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.message-box--success {
+    background: #f0fdf4;
+    color: #15803d;
+}

@@ -1,0 +1,52 @@
+.event-apply-page {
+    min-height: 100vh;
+    background: #f7f8fa;
+}
+
+.event-apply-page__body {
+    padding: 16px;
+}
+
+.event-apply-page__summary-card {
+    background: #ffffff;
+}
+
+.event-apply-page__summary-card .info-card__price {
+    font-size: 22px;
+}
+
+.event-apply-page__body {
+    padding: 16px;
+}
+
+.event-apply-page__summary-card {
+    background: #ffffff;
+}
+
+.event-apply-page__summary-card .info-card__price {
+    font-size: 22px;
+}
+
+/* 신청 옵션 선택 */
+.event-apply-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 신청 옵션 선택 */
+.event-apply-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+/* 신청 옵션 선택 */
+.event-apply-option.is-selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+}

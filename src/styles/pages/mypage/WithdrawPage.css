@@ -1,0 +1,186 @@
+.withdraw-page {
+    min-height: calc(100vh - var(--header-height) - var(--bottom-tab-height));
+    background: #f7f7f7;
+    padding: 20px 16px 40px;
+}
+
+.withdraw-page__container {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+.withdraw-page__back {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #222222;
+    margin-bottom: 8px;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.withdraw-page__content {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px 18px 20px;
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+}
+
+.withdraw-page__title {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.withdraw-page__description {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #4b5563;
+}
+
+.withdraw-page__notice,
+.withdraw-page__option-group,
+.withdraw-page__confirm-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+
+.withdraw-page__section-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.withdraw-page__list {
+    margin: 0;
+    padding-left: 18px;
+    color: #4b5563;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.withdraw-page__list li+li {
+    margin-top: 8px;
+}
+
+.withdraw-page__radio-card {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+}
+
+.withdraw-page__radio-card+.withdraw-page__radio-card {
+    margin-top: 10px;
+}
+
+.withdraw-page__radio-card input {
+    margin-top: 3px;
+}
+
+.withdraw-page__radio-card strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #111827;
+}
+
+.withdraw-page__radio-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #6b7280;
+}
+
+.withdraw-page__checkbox {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+    cursor: pointer;
+}
+
+.withdraw-page__checkbox input {
+    margin-top: 3px;
+}
+
+.withdraw-page__input-label {
+    display: block;
+    margin: 14px 0 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #374151;
+}
+
+.withdraw-page__input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 14px;
+    color: #111827;
+    background: #ffffff;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.withdraw-page__input:focus {
+    border-color: #111827;
+}
+
+.withdraw-page__message {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.withdraw-page__message--error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.withdraw-page__message--success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.withdraw-page__submit {
+    width: 100%;
+    height: 48px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 14px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.withdraw-page__submit:disabled {
+    background: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+}

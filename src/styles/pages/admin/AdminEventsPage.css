@@ -1,0 +1,322 @@
+.admin-events-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-events-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-events-page__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-events-page__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-events-page__description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+.admin-events-page__create-button,
+.admin-events-page__more-button {
+    border: none;
+    background-color: var(--color-primary, #2563eb);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.admin-events-page__create-button:hover,
+.admin-events-page__more-button:hover {
+    opacity: 0.95;
+}
+
+.admin-events-page__create-button:focus-visible,
+.admin-events-page__more-button:focus-visible {
+    outline: 2px solid var(--color-primary, #2563eb);
+    outline-offset: 2px;
+}
+
+.admin-events-page__search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-events-page__search-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--color-text-secondary, #6b7280);
+    pointer-events: none;
+}
+
+.admin-events-page__search-input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    padding: 0 14px 0 40px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background-color: var(--color-surface, #ffffff);
+}
+
+.admin-events-page__search-input:focus {
+    outline: none;
+    border-color: var(--color-primary, #2563eb);
+}
+
+.admin-events-page__summary {
+    font-size: 14px;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+.admin-events-page__empty {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 16px;
+    background-color: var(--color-surface-muted, #f9fafb);
+    color: var(--color-text-secondary, #6b7280);
+    font-size: 14px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.admin-events-page__empty--error {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border-color: #fecaca;
+}
+
+.admin-events-page__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-event-item {
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: var(--color-surface, #ffffff);
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.admin-event-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    border-color: var(--color-primary-light, #bfdbfe);
+}
+
+.admin-event-item:focus-visible {
+    outline: 2px solid var(--color-primary, #2563eb);
+    outline-offset: 2px;
+}
+
+.admin-event-item:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.admin-event-item__image-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: var(--color-surface-muted, #f3f4f6);
+}
+
+.admin-event-item__image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.admin-event-item__content {
+    padding: 14px;
+}
+
+.admin-event-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.admin-event-item__category,
+.admin-event-item__status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-event-item__category {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.admin-event-item__category--running {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.admin-event-item__category--trail {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.admin-event-item__category--cycling {
+    background-color: #ede9fe;
+    color: #6d28d9;
+}
+
+.admin-event-item__category--triathlon {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.admin-event-item__status {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.admin-event-item__status--open {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.admin-event-item__status--closed {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.admin-event-item__status--ended {
+    background-color: #e5e7eb;
+    color: #4b5563;
+}
+
+.admin-event-item__status--hidden {
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+.admin-event-item__status--draft {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.admin-event-item__status--cancelled {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-event-item__title {
+    margin: 10px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-event-item__meta {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+.admin-events-page__more-button {
+    align-self: center;
+}
+
+@media (max-width: 640px) {
+    .admin-events-page__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-events-page__title {
+        font-size: 22px;
+    }
+
+    .admin-events-page__description,
+    .admin-events-page__summary {
+        font-size: 13px;
+    }
+
+    .admin-events-page__list {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-event-item__content {
+        padding: 12px;
+    }
+
+    .admin-event-item__title {
+        font-size: 16px;
+    }
+
+    .admin-event-item__meta {
+        font-size: 12px;
+    }
+}
+
+.deadline-badge {
+    margin-left: 6px;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.deadline--open {
+    background: #e0f7fa;
+    color: #00796b;
+}
+
+.deadline--urgent {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.deadline--closed {
+    background: #fbe9e7;
+    color: #c62828;
+}

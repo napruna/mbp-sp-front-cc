@@ -1,0 +1,871 @@
+-- ========================================================
+-- 트리거 (회원가입 시 자동으로 profiles 생성)
+-- ========================================================
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (
+    id,
+    email,
+    name,
+    nickname,
+    phone_number,
+    birth_date,
+    gender,
+    activity_region,
+    experience_level,
+    role,
+    account_status,
+    updated_at
+  )
+  values (
+    new.id,
+    lower(new.email),
+    coalesce(new.raw_user_meta_data ->> 'name', ''),
+    nullif(new.raw_user_meta_data ->> 'nickname', ''),
+    nullif(new.raw_user_meta_data ->> 'phone_number', ''),
+    nullif(new.raw_user_meta_data ->> 'birth_date', '')::date,
+    nullif(new.raw_user_meta_data ->> 'gender', ''),
+    nullif(new.raw_user_meta_data ->> 'activity_region', ''),
+    nullif(new.raw_user_meta_data ->> 'experience_level', ''),
+    'USER',
+    'ACTIVE',
+    now()
+  );
+
+  insert into public.user_interests (user_id, interest)
+  select
+    new.id,
+    value
+  from jsonb_array_elements_text(
+    coalesce(new.raw_user_meta_data -> 'interests', '[]'::jsonb)
+  ) as value
+  on conflict (user_id, interest) do nothing;
+
+  insert into public.user_distances (user_id, distance)
+  select
+    new.id,
+    value
+  from jsonb_array_elements_text(
+    coalesce(new.raw_user_meta_data -> 'distances', '[]'::jsonb)
+  ) as value
+  on conflict (user_id, distance) do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+
+create trigger on_auth_user_created
+after insert on auth.users
+for each row
+execute procedure public.handle_new_user();
+
+-- ========================================================
+-- 이메일 체크 함수
+-- ========================================================
+create or replace function public.check_email_exists(p_email text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_exists boolean;
+begin
+  select exists (
+    select 1
+    from public.profiles
+    where lower(email) = lower(trim(p_email))
+  )
+  into v_exists;
+
+  return v_exists;
+end;
+$$;
+
+revoke all on function public.check_email_exists(text) from public;
+grant execute on function public.check_email_exists(text) to anon, authenticated;
+
+-- ========================================================
+-- 관리자 여부 확인.
+-- ========================================================
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role = 'ADMIN'
+  );
+$$;
+
+-- ========================================================
+-- update 시간 설정 함수
+-- ========================================================
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- =========================================================
+-- 0. updated_at 자동 갱신 함수 : 위에 함수와 중복
+-- =========================================================
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- ========================================================
+-- 무료 신청 / 유료 신청 생성 RPC
+-- 핵심:
+-- - 로그인 체크
+-- - 이벤트 존재 체크
+-- - OPEN 상태 체크
+-- - 마감 체크
+-- - 정원 체크
+-- - 중복 신청 체크
+-- - 무료면 즉시 capacity_current + 1
+-- - 유료면 PENDING_PAYMENT 상태로 신청서만 생성
+-- ========================================================
+create or replace function public.apply_event(p_event_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_event public.events%rowtype;
+  v_application_id bigint;
+  v_amount integer;
+begin
+  if v_uid is null then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'NOT_AUTHENTICATED',
+      'message', '로그인이 필요합니다.'
+    );
+  end if;
+
+  select *
+    into v_event
+  from public.events
+  where id = p_event_id
+  for update;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'EVENT_NOT_FOUND',
+      'message', '대회를 찾을 수 없습니다.'
+    );
+  end if;
+
+  if v_event.status <> 'OPEN' then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'EVENT_NOT_OPEN',
+      'message', '현재 신청할 수 없는 대회입니다.'
+    );
+  end if;
+
+  if v_event.registration_deadline is not null
+     and v_event.registration_deadline < now() then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'DEADLINE_PASSED',
+      'message', '접수 마감된 대회입니다.'
+    );
+  end if;
+
+  if coalesce(v_event.capacity_total, 0) > 0
+     and coalesce(v_event.capacity_current, 0) >= v_event.capacity_total then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'CAPACITY_FULL',
+      'message', '정원이 마감되었습니다.'
+    );
+  end if;
+
+  if exists (
+    select 1
+    from public.applications a
+    where a.user_id = v_uid
+      and a.event_id = p_event_id
+      and a.status in ('APPLIED', 'PENDING_PAYMENT', 'PAID')
+  ) then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'ALREADY_APPLIED',
+      'message', '이미 신청한 대회입니다.'
+    );
+  end if;
+
+  v_amount := coalesce(v_event.entry_fee, 0);
+
+  insert into public.applications (
+    user_id,
+    event_id,
+    status,
+    amount
+  )
+  values (
+    v_uid,
+    p_event_id,
+    case
+      when v_amount > 0 then 'PENDING_PAYMENT'
+      else 'APPLIED'
+    end,
+    v_amount
+  )
+  returning id into v_application_id;
+
+  -- 무료 대회는 즉시 신청 확정 + 현재 인원 증가
+  if v_amount = 0 then
+    update public.events
+    set
+      capacity_current = coalesce(capacity_current, 0) + 1,
+      updated_at = now()
+    where id = p_event_id;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', case when v_amount > 0 then 'PENDING_PAYMENT' else 'APPLIED' end,
+    'message', case when v_amount > 0 then '결제 대기 신청이 생성되었습니다.' else '신청이 완료되었습니다.' end,
+    'application_id', v_application_id,
+    'entry_fee', v_amount
+  );
+
+exception
+  when unique_violation then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'ALREADY_APPLIED',
+      'message', '이미 신청한 대회입니다.'
+    );
+end;
+$$;
+
+grant execute on function public.apply_event(bigint) to authenticated;
+
+-- ========================================================
+-- 유료 결제 완료 처리 RPC (토스 붙일 때 사용)
+-- 지금 당장 프론트에서 직접 호출하지 말고,
+-- 나중에 Edge Function에서 호출하는 용도
+-- ========================================================
+create or replace function public.confirm_paid_application(
+  p_application_id bigint,
+  p_order_id varchar,
+  p_payment_key varchar,
+  p_amount integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_app public.applications%rowtype;
+begin
+  select *
+    into v_app
+  from public.applications
+  where id = p_application_id
+  for update;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'APPLICATION_NOT_FOUND',
+      'message', '신청 정보를 찾을 수 없습니다.'
+    );
+  end if;
+
+  if v_app.status = 'PAID' then
+    return jsonb_build_object(
+      'ok', true,
+      'code', 'ALREADY_PAID',
+      'message', '이미 결제 완료된 신청입니다.'
+    );
+  end if;
+
+  if v_app.status <> 'PENDING_PAYMENT' then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'INVALID_STATUS',
+      'message', '결제 완료 처리 가능한 상태가 아닙니다.'
+    );
+  end if;
+
+  -- 최종 정원 체크
+  update public.events
+  set
+    capacity_current = coalesce(capacity_current, 0) + 1,
+    updated_at = now()
+  where id = v_app.event_id
+    and (
+      coalesce(capacity_total, 0) = 0
+      or coalesce(capacity_current, 0) < capacity_total
+    );
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'CAPACITY_FULL',
+      'message', '결제 시점에 정원이 마감되었습니다.'
+    );
+  end if;
+
+  update public.applications
+  set
+    status = 'PAID',
+    order_id = p_order_id,
+    updated_at = now()
+  where id = p_application_id;
+
+  insert into public.payment_transactions (
+    application_id,
+    user_id,
+    order_id,
+    amount,
+    payment_key,
+    status
+  )
+  values (
+    v_app.id,
+    v_app.user_id,
+    p_order_id,
+    p_amount,
+    p_payment_key,
+    'DONE'
+  )
+  on conflict (order_id)
+  do update set
+    payment_key = excluded.payment_key,
+    amount = excluded.amount,
+    status = excluded.status,
+    updated_at = now();
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', 'PAID',
+    'message', '결제 완료 처리되었습니다.'
+  );
+end;
+$$;
+
+grant execute on function public.confirm_paid_application(bigint, varchar, varchar, integer) to authenticated;
+
+-- ========================================================
+-- 결제 관련 order_id 생성 함수
+-- ========================================================
+create or replace function public.prepare_payment_order(
+  p_application_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_app public.applications%rowtype;
+  v_order_id text;
+begin
+  if v_uid is null then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'NOT_AUTHENTICATED',
+      'message', '로그인이 필요합니다.'
+    );
+  end if;
+
+  select *
+    into v_app
+  from public.applications
+  where id = p_application_id
+    and user_id = v_uid
+  for update;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'APPLICATION_NOT_FOUND',
+      'message', '신청 정보를 찾을 수 없습니다.'
+    );
+  end if;
+
+  if v_app.status <> 'PENDING_PAYMENT' then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'INVALID_STATUS',
+      'message', '결제 준비 가능한 신청 상태가 아닙니다.'
+    );
+  end if;
+
+  if v_app.order_id is null or length(trim(v_app.order_id)) = 0 then
+    v_order_id := 'ORDER-' || to_char(now(), 'YYYYMMDDHH24MISS') || '-' || v_app.id::text;
+
+    update public.applications
+    set
+      order_id = v_order_id,
+      updated_at = now()
+    where id = v_app.id;
+
+    v_app.order_id := v_order_id;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', 'READY',
+    'message', '결제 주문 정보가 준비되었습니다.',
+    'application_id', v_app.id,
+    'order_id', v_app.order_id,
+    'amount', v_app.amount
+  );
+end;
+$$;
+
+grant execute on function public.prepare_payment_order(bigint) to authenticated;
+
+-- ========================================================
+-- 후기 작성 가능 여부 확인 함수
+-- applications RLS 영향을 받지 않도록 security definer 사용
+-- ========================================================
+create or replace function public.can_write_event_review(p_event_id bigint)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.applications a
+    where a.user_id = auth.uid()
+      and a.event_id = p_event_id
+      and a.status in ('APPLIED', 'PENDING_PAYMENT', 'PAID')
+  );
+$$;
+
+revoke all on function public.can_write_event_review(bigint) from public;
+grant execute on function public.can_write_event_review(bigint) to authenticated;
+
+-- ========================================================
+-- lke_count 자동 반영 트리거
+-- ========================================================
+-- lke_count 자동 반영 트리거
+create or replace function public.sync_event_review_like_count()
+returns trigger
+language plpgsql
+as $$
+begin
+  if tg_op = 'INSERT' then
+    update public.event_reviews
+    set like_count = (
+      select count(*)
+      from public.event_review_likes
+      where review_id = new.review_id
+    )
+    where id = new.review_id;
+
+    return new;
+  elsif tg_op = 'DELETE' then
+    update public.event_reviews
+    set like_count = (
+      select count(*)
+      from public.event_review_likes
+      where review_id = old.review_id
+    )
+    where id = old.review_id;
+
+    return old;
+  end if;
+
+  return null;
+end;
+$$;
+
+drop trigger if exists trg_sync_event_review_like_count_on_insert
+on public.event_review_likes;
+
+create trigger trg_sync_event_review_like_count_on_insert
+after insert on public.event_review_likes
+for each row
+execute function public.sync_event_review_like_count();
+
+drop trigger if exists trg_sync_event_review_like_count_on_delete
+on public.event_review_likes;
+
+create trigger trg_sync_event_review_like_count_on_delete
+after delete on public.event_review_likes
+for each row
+execute function public.sync_event_review_like_count();
+
+-- ========================================================
+-- 조회수 증가용 함수
+-- ========================================================
+create or replace function public.increment_event_review_view_count(p_review_id bigint)
+returns void
+language sql
+security definer
+as $$
+  update public.event_reviews
+  set view_count = view_count + 1
+  where id = p_review_id;
+$$;
+
+-- ========================================================
+-- 기존 후기 데이터에 작성자 snapshot 채우기
+-- ========================================================
+update public.event_reviews r
+set
+  author_name_snapshot = coalesce(r.author_name_snapshot, p.name),
+  author_email_masked = coalesce(
+    r.author_email_masked,
+    case
+      when p.email is null then null
+      when position('@' in p.email) <= 2 then '***' || substring(p.email from position('@' in p.email))
+      else substring(p.email from 1 for 2) || '***' || substring(p.email from position('@' in p.email))
+    end
+  )
+from public.profiles p
+where r.user_id = p.id
+  and (
+    r.author_name_snapshot is null
+    or r.author_email_masked is null
+  );
+
+-- ========================================================
+-- 회원 탈퇴 후 재가입 금지 기간 내 가입 시도 체크 확인
+-- ========================================================
+create or replace function public.check_withdraw_email_blocked(p_email text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_blocked_until timestamptz;
+begin
+  select max(blocked_until_at)
+    into v_blocked_until
+  from public.user_withdraw_requests
+  where lower(email_snapshot) = lower(trim(p_email))
+    and blocked_until_at > now()
+    and status in ('REQUESTED', 'APPROVED', 'PROCESSING', 'COMPLETED');
+
+  return jsonb_build_object(
+    'blocked', v_blocked_until is not null,
+    'blocked_until_at', v_blocked_until
+  );
+end;
+$$;
+
+revoke all on function public.check_withdraw_email_blocked(text) from public;
+grant execute on function public.check_withdraw_email_blocked(text) to anon, authenticated;
+
+-- ========================================================
+-- 신청 RPC 확장
+-- ========================================================
+create or replace function public.apply_event_with_option(
+  p_event_id bigint,
+  p_fee_option_id bigint default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_event public.events%rowtype;
+  v_option public.event_fee_options%rowtype;
+  v_application_id bigint;
+  v_amount integer := 0;
+  v_option_name text := null;
+  v_has_options boolean := false;
+begin
+  if v_uid is null then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'NOT_AUTHENTICATED',
+      'message', '로그인이 필요합니다.'
+    );
+  end if;
+
+  select *
+    into v_event
+  from public.events
+  where id = p_event_id
+  for update;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'EVENT_NOT_FOUND',
+      'message', '대회를 찾을 수 없습니다.'
+    );
+  end if;
+
+  if v_event.status <> 'OPEN' then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'EVENT_NOT_OPEN',
+      'message', '현재 신청할 수 없는 대회입니다.'
+    );
+  end if;
+
+  if v_event.registration_deadline is not null
+     and v_event.registration_deadline < now() then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'DEADLINE_PASSED',
+      'message', '접수 마감된 대회입니다.'
+    );
+  end if;
+
+  if coalesce(v_event.capacity_total, 0) > 0
+     and coalesce(v_event.capacity_current, 0) >= v_event.capacity_total then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'CAPACITY_FULL',
+      'message', '정원이 마감되었습니다.'
+    );
+  end if;
+
+  if exists (
+    select 1
+    from public.applications a
+    where a.user_id = v_uid
+      and a.event_id = p_event_id
+      and a.status in ('APPLIED', 'PENDING_PAYMENT', 'PAID')
+  ) then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'ALREADY_APPLIED',
+      'message', '이미 신청한 대회입니다.'
+    );
+  end if;
+
+  select exists (
+    select 1
+    from public.event_fee_options eo
+    where eo.event_id = p_event_id
+      and eo.is_active = true
+  )
+  into v_has_options;
+
+  if v_has_options then
+    if p_fee_option_id is null then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'FEE_OPTION_REQUIRED',
+        'message', '참가 옵션을 선택해주세요.'
+      );
+    end if;
+
+    select *
+      into v_option
+    from public.event_fee_options
+    where id = p_fee_option_id
+      and event_id = p_event_id
+      and is_active = true;
+
+    if not found then
+      return jsonb_build_object(
+        'ok', false,
+        'code', 'INVALID_FEE_OPTION',
+        'message', '유효하지 않은 참가 옵션입니다.'
+      );
+    end if;
+
+    v_amount := coalesce(v_option.price, 0);
+    v_option_name := v_option.option_name;
+  else
+    v_amount := coalesce(v_event.entry_fee, 0);
+    v_option_name := null;
+  end if;
+
+  insert into public.applications (
+    user_id,
+    event_id,
+    status,
+    amount,
+    fee_option_id,
+    fee_option_name
+  )
+  values (
+    v_uid,
+    p_event_id,
+    case
+      when v_amount > 0 then 'PENDING_PAYMENT'
+      else 'APPLIED'
+    end,
+    v_amount,
+    p_fee_option_id,
+    v_option_name
+  )
+  returning id into v_application_id;
+
+  if v_amount = 0 then
+    update public.events
+    set
+      capacity_current = coalesce(capacity_current, 0) + 1,
+      updated_at = now()
+    where id = p_event_id;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', case when v_amount > 0 then 'PENDING_PAYMENT' else 'APPLIED' end,
+    'message', case when v_amount > 0 then '결제 대기 신청이 생성되었습니다.' else '신청이 완료되었습니다.' end,
+    'application_id', v_application_id,
+    'amount', v_amount,
+    'fee_option_id', p_fee_option_id,
+    'fee_option_name', v_option_name
+  );
+
+exception
+  when unique_violation then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'ALREADY_APPLIED',
+      'message', '이미 신청한 대회입니다.'
+    );
+end;
+$$;
+
+grant execute on function public.apply_event_with_option(bigint, bigint) to authenticated;
+
+-- ========================================================
+-- 신청 옵션 변경
+-- ========================================================
+create or replace function public.update_pending_application_option(
+  p_application_id bigint,
+  p_fee_option_id bigint
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_app public.applications%rowtype;
+  v_event public.events%rowtype;
+  v_option public.event_fee_options%rowtype;
+begin
+  if v_uid is null then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'NOT_AUTHENTICATED',
+      'message', '로그인이 필요합니다.'
+    );
+  end if;
+
+  if p_fee_option_id is null then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'FEE_OPTION_REQUIRED',
+      'message', '참가 옵션을 선택해주세요.'
+    );
+  end if;
+
+  select *
+    into v_app
+  from public.applications
+  where id = p_application_id
+    and user_id = v_uid
+  for update;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'APPLICATION_NOT_FOUND',
+      'message', '신청 정보를 찾을 수 없습니다.'
+    );
+  end if;
+
+  if v_app.status <> 'PENDING_PAYMENT' then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'INVALID_STATUS',
+      'message', '결제 대기 상태에서만 옵션을 변경할 수 있습니다.'
+    );
+  end if;
+
+  select *
+    into v_event
+  from public.events
+  where id = v_app.event_id;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'EVENT_NOT_FOUND',
+      'message', '대회 정보를 찾을 수 없습니다.'
+    );
+  end if;
+
+  select *
+    into v_option
+  from public.event_fee_options
+  where id = p_fee_option_id
+    and event_id = v_app.event_id
+    and is_active = true;
+
+  if not found then
+    return jsonb_build_object(
+      'ok', false,
+      'code', 'INVALID_FEE_OPTION',
+      'message', '유효하지 않은 참가 옵션입니다.'
+    );
+  end if;
+
+  update public.applications
+  set
+    fee_option_id = v_option.id,
+    fee_option_name = v_option.option_name,
+    amount = coalesce(v_option.price, 0),
+    order_id = null,
+    updated_at = now()
+  where id = v_app.id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'code', 'UPDATED',
+    'message', '참가 옵션이 변경되었습니다.',
+    'application_id', v_app.id,
+    'amount', coalesce(v_option.price, 0),
+    'fee_option_id', v_option.id,
+    'fee_option_name', v_option.option_name
+  );
+end;
+$$;
+
+grant execute on function public.update_pending_application_option(bigint, bigint) to authenticated;
+
+-- ========================================================
+-- 
+-- ========================================================
+

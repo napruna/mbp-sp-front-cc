@@ -1,0 +1,10 @@
+/* 외부 신청 URL 링크 */
+.event-external-link {
+    display: block;
+    max-width: 100%;
+    color: #2563eb;
+    text-decoration: underline;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

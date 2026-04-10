@@ -1,0 +1,347 @@
+.admin-event-form-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-event-form-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-event-form-page__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-event-form-page__title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-event-form-page__description {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+.admin-event-form-page__back-button,
+.admin-event-form__address-button,
+.admin-event-form__submit-button,
+.admin-event-form__download-button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-event-form-page__back-button,
+.admin-event-form__address-button {
+    background-color: var(--color-surface-muted, #f3f4f6);
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-event-form__submit-button {
+    background-color: var(--color-primary, #2563eb);
+    color: #ffffff;
+}
+
+.admin-event-form__download-button {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    align-self: flex-start;
+}
+
+.admin-event-form-page__back-button:focus-visible,
+.admin-event-form__address-button:focus-visible,
+.admin-event-form__submit-button:focus-visible,
+.admin-event-form__download-button:focus-visible {
+    outline: 2px solid var(--color-primary, #2563eb);
+    outline-offset: 2px;
+}
+
+.admin-event-form__submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-event-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-event-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 18px;
+    background-color: var(--color-surface, #ffffff);
+    padding: 16px;
+}
+
+.admin-event-form__section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-event-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-event-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-event-form__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-primary, #111827);
+}
+
+.admin-event-form__field input,
+.admin-event-form__field select,
+.admin-event-form__field textarea {
+    width: 100%;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background-color: var(--color-surface, #ffffff);
+}
+
+.admin-event-form__field input:focus,
+.admin-event-form__field select:focus,
+.admin-event-form__field textarea:focus {
+    outline: none;
+    border-color: var(--color-primary, #2563eb);
+}
+
+.admin-event-form__field textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.admin-event-form__preview {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    object-fit: cover;
+}
+
+.admin-event-form__file-name {
+    font-size: 14px;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+/* 관리자 코스 파일 목록 */
+.admin-event-form__course-file-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 관리자 코스 파일 */
+.admin-event-form__course-file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border, #e5e7eb);
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+/* 관리자 코스 파일 */
+.admin-event-form__course-file-text {
+    min-width: 0;
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-all;
+    color: var(--color-text-primary, #111827);
+}
+
+/* 관리자 코스 파일 */
+.admin-event-form__course-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-event-form__error,
+.admin-event-form-page__state {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.admin-event-form__error,
+.admin-event-form-page__state--error {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.admin-event-form-page__state {
+    background-color: var(--color-surface-muted, #f9fafb);
+    border: 1px solid var(--color-border, #e5e7eb);
+    color: var(--color-text-secondary, #6b7280);
+}
+
+/* 옵션 */
+.admin-event-form__fee-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 옵션 행 시작 ----------------------------------- */
+.admin-event-form__fee-option-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px 72px;
+    gap: 8px;
+    align-items: center;
+}
+
+.admin-event-form__fee-option-row>* {
+    min-width: 0;
+}
+
+.admin-event-form__fee-option-add,
+.admin-event-form__fee-option-remove {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-event-form__fee-option-add {
+    align-self: flex-start;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+.admin-event-form__fee-option-remove {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.admin-event-form__help-text {
+    font-size: 12px;
+    color: var(--color-text-secondary, #6b7280);
+}
+
+/* 옵션 행 끝 ------------------------------------ */
+
+/* 코스 파일 리스트 */
+.admin-event-form__file-name ul {
+    margin-top: 6px;
+    padding-left: 16px;
+}
+
+/* 코스 파일 리스트 */
+.admin-event-form__file-name li {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+    .admin-event-form-page__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-event-form-page__title {
+        font-size: 22px;
+    }
+
+    .admin-event-form-page__description,
+    .admin-event-form__label,
+    .admin-event-form__file-name {
+        font-size: 13px;
+    }
+
+    .admin-event-form__section-title {
+        font-size: 17px;
+    }
+
+    .admin-event-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-event-form__section {
+        padding: 14px;
+        border-radius: 16px;
+    }
+
+    .admin-event-form__field input,
+    .admin-event-form__field select,
+    .admin-event-form__field textarea {
+        font-size: 13px;
+        padding: 11px 12px;
+    }
+
+    /* 옵션 행 시작 ------------------------------- */
+    .admin-event-form__fee-option-row {
+        grid-template-columns: minmax(0, 1fr) 88px;
+        grid-template-areas:
+            "name name"
+            "price remove";
+        align-items: stretch;
+    }
+
+    .admin-event-form__fee-option-row input[type='text'] {
+        grid-area: name;
+    }
+
+    .admin-event-form__fee-option-row input[type='number'] {
+        grid-area: price;
+    }
+
+    .admin-event-form__fee-option-row .admin-event-form__fee-option-remove {
+        grid-area: remove;
+        width: 100%;
+    }
+
+    /* 옵션 삭제 버튼 */
+    .admin-event-form__fee-option-remove {
+        min-height: 44px;
+    }
+
+    /* 옵션 행 끝 -------------------------------- */
+}

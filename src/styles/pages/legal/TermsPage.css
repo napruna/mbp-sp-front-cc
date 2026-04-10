@@ -1,0 +1,89 @@
+.terms-page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    line-height: 1.7;
+    color: #111827;
+}
+
+.terms-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.terms-page section {
+    margin-bottom: 20px;
+}
+
+.terms-page h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.terms-page p {
+    font-size: 14px;
+    margin: 4px 0;
+    color: #374151;
+}
+
+.terms-page ul {
+    margin: 6px 0 6px 16px;
+    padding-left: 16px;
+}
+
+.terms-page li {
+    font-size: 14px;
+    margin: 4px 0;
+}
+
+/* 헤더 영역 */
+.terms-header {
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 12px 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* 뒤로가기 버튼 */
+.terms-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    color: #222222;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* 닫기 버튼 */
+.terms-close {
+    font-size: 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+}
+
+/* 제목 중앙 정렬 */
+.terms-header .terms-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* 본문 영역 */
+.terms-content {
+    padding-top: 16px;
+}

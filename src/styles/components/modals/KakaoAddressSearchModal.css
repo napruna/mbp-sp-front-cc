@@ -1,0 +1,93 @@
+.kakao-address-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+}
+
+.kakao-address-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+}
+
+.kakao-address-modal__panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(680px, calc(100vw - 24px));
+    height: min(760px, calc(100dvh - 24px));
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+}
+
+.kakao-address-modal__header {
+    height: 56px;
+    min-height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+}
+
+.kakao-address-modal__header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.kakao-address-modal__close {
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: white;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kakao-address-modal__body {
+    flex: 1;
+    min-height: 0;
+    background: #fff;
+}
+
+.kakao-address-modal__embed {
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 640px) {
+    .kakao-address-modal__panel {
+        width: 100vw;
+        height: 100dvh;
+        inset: 0;
+        left: 0;
+        top: 0;
+        transform: none;
+        border-radius: 0;
+    }
+
+    .kakao-address-modal__header {
+        padding: 0 12px;
+    }
+
+    .kakao-address-modal__header h2 {
+        font-size: 16px;
+    }
+
+    .kakao-address-modal__close {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+}

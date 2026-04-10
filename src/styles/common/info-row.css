@@ -1,0 +1,22 @@
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.info-row__label {
+    flex: 0 0 92px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-secondary, #666);
+}
+
+.info-row__value {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-primary, #111);
+    text-align: right;
+    word-break: break-word;
+}

@@ -1,0 +1,15 @@
+.home-page {
+    min-height: 100vh;
+    background: #f5f7fb;
+    padding: 16px 16px 90px;
+    box-sizing: border-box;
+}
+
+.home-page__container {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
